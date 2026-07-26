@@ -39,7 +39,7 @@ class BadgesSection extends ConsumerWidget {
         ),
       if (upNext.isNotEmpty) ...[
         const SizedBox(height: 12),
-        Text('Up next', style: TextStyle(fontSize: 12, color: kInk.withValues(alpha: 0.6))),
+        Text('Up next', style: TextStyle(fontSize: 13.5, color: kInk.withValues(alpha: 0.6))),
         const SizedBox(height: 4),
         for (final n in upNext) _UpNextRow(badge: n.badge, value: n.value),
       ],
@@ -61,7 +61,7 @@ class _EarnedChip extends StatelessWidget {
         child: Column(children: [
           Text(badge.emoji, style: const TextStyle(fontSize: 24)),
           const SizedBox(height: 2),
-          Text(badge.label, style: const TextStyle(fontSize: 10, color: kInk, fontWeight: FontWeight.w600)),
+          Text(badge.label, style: const TextStyle(fontSize: 11.5, color: kInk, fontWeight: FontWeight.w600)),
         ]),
       );
 }
@@ -81,7 +81,7 @@ class _UpNextRow extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(badge.label, style: const TextStyle(fontSize: 12, color: kInk)),
+            Text(badge.label, style: const TextStyle(fontSize: 13.5, color: kInk)),
             const SizedBox(height: 2),
             // A static bar (not LinearProgressIndicator, which ticks an
             // animation controller forever and would stop pumpAndSettle from
@@ -102,7 +102,7 @@ class _UpNextRow extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Text('$value/${badge.threshold}',
-            style: TextStyle(fontSize: 11, color: kInk.withValues(alpha: 0.6))),
+            style: TextStyle(fontSize: 12.5, color: kInk.withValues(alpha: 0.6))),
       ]),
     );
   }

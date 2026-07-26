@@ -81,32 +81,38 @@ class SummaryScreen extends ConsumerWidget {
         Text('$total / $target',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 40, fontWeight: FontWeight.w800,
-                color: total >= target ? kCoral : kInk)),
+                color: total >= target ? kSuccess : kInk)),
         Text(total >= target ? 'Target hit — nice work!' : 'Under target — this week is a fresh start.',
             textAlign: TextAlign.center, style: const TextStyle(color: kInk)),
         const SizedBox(height: 16),
-        SizedBox(
-          height: 120,
+        // Minimum height, not fixed: the chart keeps its shape on a week with
+        // nothing logged (all bars zero) but is free to grow when a larger
+        // text scale makes the day labels taller. A hardcoded height clipped
+        // those labels instead.
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 124),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              for (var d = 0; d < 7; d++)
-                Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  Container(
-                    width: 22,
-                    height: 100.0 * data.logged[d] / maxBar,
-                    decoration: BoxDecoration(
-                      color: data.logged[d] >= data.plan.targets[d] ? kCoral : kInk.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            for (var d = 0; d < 7; d++)
+              Column(mainAxisSize: MainAxisSize.min, children: [
+                Container(
+                  width: 22,
+                  height: 100.0 * data.logged[d] / maxBar,
+                  decoration: BoxDecoration(
+                    color: data.logged[d] >= data.plan.targets[d]
+                        ? kSuccess
+                        : kInk.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(6),
                   ),
-                  const SizedBox(height: 4),
-                  Text(['M', 'T', 'W', 'T', 'F', 'S', 'S'][d],
-                      style: const TextStyle(fontSize: 11, color: kInk)),
-                ]),
-            ],
-          ),
+                ),
+                const SizedBox(height: 4),
+                Text(['M', 'T', 'W', 'T', 'F', 'S', 'S'][d],
+                    style: const TextStyle(fontSize: 12.5, color: kInk)),
+              ]),
+          ],
+        ),
         ),
         const SizedBox(height: 16),
         Text('Best set: ${data.best}   ·   🔥 $streak day streak',
@@ -136,7 +142,13 @@ class SummaryScreen extends ConsumerWidget {
                 const Text('Three strong weeks in a row — ready for more?',
                     style: TextStyle(fontWeight: FontWeight.w700, color: kInk)),
                 const SizedBox(height: 12),
-                Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+                // Wrap, not Row: "Raise to 560" + "Keep current" overflow a
+                // narrow card side by side once the text scale grows.
+                Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 12,
+                    runSpacing: 4,
+                    children: [
                   FilledButton(
                     onPressed: () async {
                       await ref.read(repositoryProvider)
