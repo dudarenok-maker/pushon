@@ -10,8 +10,11 @@ import 'day_sheet.dart';
 
 const kDayLetters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
+/// Fill colour per day state. Green is the only "you did it" colour; coral
+/// marks a day you fell short on. They must never be shades of each other —
+/// that was the old bug, where done and partial were the same coral.
 Color dayStatusColor(DayStatus s) => switch (s) {
-      DayStatus.hit => kCoral,
+      DayStatus.hit => kSuccess,
       DayStatus.partial => kCoral.withValues(alpha: 0.45),
       DayStatus.missed => kInk.withValues(alpha: 0.25),
       DayStatus.rest => kInk.withValues(alpha: 0.12),
@@ -53,6 +56,7 @@ class WeekStrip extends ConsumerWidget {
               logged: logged,
               target: plan.targets[d],
               status: status,
+              isToday: date == today,
               onTap: openable ? () => openDaySheet(context, ref, date) : null,
             );
           }),
@@ -67,33 +71,39 @@ class _DayChip extends StatelessWidget {
     required this.logged,
     required this.target,
     required this.status,
+    required this.isToday,
     this.onTap,
   });
   final String letter;
   final int logged;
   final int target;
   final DayStatus status;
+  final bool isToday;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final isFuture = status == DayStatus.future || status == DayStatus.preInstall;
     final isRest = status == DayStatus.rest;
+    final done = status == DayStatus.hit;
     final progress = (!isFuture && !isRest && target > 0) ? (logged / target).clamp(0.0, 1.0) : 0.0;
 
-    // Track: sunshine highlights today (pending); otherwise a faint ink ring.
-    final track = status == DayStatus.pending
+    // Track: sunshine highlights today; otherwise a faint ink ring.
+    final track = isToday && !done
         ? kSunshine
         : kInk.withValues(alpha: isRest ? 0.10 : 0.16);
     final letterColor = isFuture ? kInk.withValues(alpha: 0.4) : kInk;
 
-    // Sub-label: future shows just the goal; rest shows a dash; active days
-    // show how far you got — logged / target.
+    // Sub-label: future shows just the goal; rest shows a dash; a finished day
+    // shows its total with a tick (the target is implied by hitting it); every
+    // other day shows how far you got.
     final String sub = isFuture
         ? '$target'
         : isRest
             ? '·'
-            : '$logged/$target';
+            : done
+                ? '✓ $logged'
+                : '$logged/$target';
 
     return InkWell(
       onTap: onTap,
@@ -105,19 +115,31 @@ class _DayChip extends StatelessWidget {
             width: 38,
             height: 38,
             child: CustomPaint(
-              painter: _RingPainter(progress: progress, track: track, fill: kCoral),
+              painter: _RingPainter(
+                  progress: progress, track: track, fill: done ? kSuccess : kCoral),
               child: Center(
                 child: Text(letter,
-                    style: TextStyle(fontWeight: FontWeight.w700, color: letterColor)),
+                    style: TextStyle(
+                        fontSize: 15, fontWeight: FontWeight.w700, color: letterColor)),
               ),
             ),
           ),
           const SizedBox(height: 3),
-          Text(sub,
-              style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w600,
-                  color: kInk.withValues(alpha: isFuture ? 0.4 : 0.65))),
+          // Fitted so the label can grow with the type scale (and the OS font
+          // setting) without bursting a 7-column strip on a narrow phone.
+          SizedBox(
+            width: 46,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(sub,
+                  style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: done
+                          ? kSuccess
+                          : kInk.withValues(alpha: isFuture ? 0.4 : 0.7))),
+            ),
+          ),
         ]),
       ),
     );

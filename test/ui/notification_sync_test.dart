@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pushon/data/notification_scheduler.dart';
 import 'package:pushon/domain/dates.dart';
@@ -27,6 +28,10 @@ void main() {
     await pumpApp(tester, extraOverrides: [schedulerProvider.overrideWithValue(fake)]);
     await settle(tester);
     expect(fake.applied, isNotEmpty, reason: 'initial sync on boot');
+    // Below the fold in the short test viewport — scroll it into existence.
+    await tester.scrollUntilVisible(find.text('Log'), 120,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Log'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add')); // logs 20 of Saturday's peak target

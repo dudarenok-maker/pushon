@@ -181,8 +181,15 @@ current (Dependabot weekly).
 - **Name:** PushOn (repo `pushon`).
 - **Tagline:** *The push-up habit that sticks.*
 - **Palette (Sunshine):** yellow `#FFD23F` (primary/background), navy ink
-  `#1B2A4A`, coral accent `#FF5A36` (progress, hit-target moments, the "On"
-  in the wordmark).
+  `#1B2A4A`, coral accent `#FF5A36` (the "On" in the wordmark), success green
+  `#2E9E5B`.
+- **Colour semantics (load-bearing):** coral means *effort in progress* — an
+  arc or bar filling as you log, and a day you fell short on. Green means
+  *goal achieved* — a finished day, a finished week, a hit target. The two
+  must never be shades of each other: shipping "done" and "partial" as solid
+  and faded coral made completion unreadable, and coral reads as a
+  warning colour, not a reward. Completion also carries a ✓ so the state
+  never depends on colour alone.
 - **Icon:** minimal plank figure (dot head, straight-back body line,
   vertical arm, faint ground line) in navy on a yellow rounded tile —
   approved after size-testing at 48px. Master SVG: `assets/brand/icon.svg`.
