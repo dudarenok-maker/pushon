@@ -6,6 +6,24 @@ language**. A full app overview belongs in the store listing
 short, per-release summary that fits the limit. Paste the fenced block into the
 release's **Release notes** field.
 
+## 1.1.0 — first beta feedback round
+
+Version code **2** (Play rejects a re-used version code, so every upload
+needs a fresh one — see [`docs/release-checklist.md`](release-checklist.md)).
+
+```
+What's new
+
+• Your whole week at a glance — a progress bar shows what you've banked and what's still to go
+• Tap the dial to log a set, not just the button
+• Bigger, clearer text everywhere — and it now follows your system font size
+• Finished days are green with a tick; red no longer means "done"
+• A colour key on the calendar, so every day state is obvious
+• Fixed text overlapping on the summary screen at larger font sizes
+
+Thanks for the feedback — keep it coming!
+```
+
 ## 1.0.0 — Public Beta
 
 ```
