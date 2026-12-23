@@ -18,25 +18,38 @@ class NotificationScheduler {
       channelDescription: 'Daily push-up nudges and the evening reminder',
       importance: Importance.defaultImportance,
     ),
+    iOS: DarwinNotificationDetails(),
+  );
+
+  /// iOS must not prompt at init: the ask happens in onboarding (see
+  /// [requestPermission]), so every Darwin request flag is off here.
+  static const initSettings = InitializationSettings(
+    android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+    iOS: DarwinInitializationSettings(
+      requestAlertPermission: false,
+      requestBadgePermission: false,
+      requestSoundPermission: false,
+    ),
   );
 
   Future<void> init({required void Function() onTap}) async {
     tzdata.initializeTimeZones();
     await _plugin.initialize(
-      settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-      ),
+      settings: initSettings,
       onDidReceiveNotificationResponse: (_) => onTap(),
     );
   }
 
-  /// Android 13+ runtime permission. Called from onboarding (after the
+  /// Android 13+ / iOS runtime permission. Called from onboarding (after the
   /// explainer copy), NOT at init — the spec wants the ask on first run
   /// with context, not a cold system dialog at boot.
   Future<void> requestPermission() async {
     await _plugin
         .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
         ?.requestNotificationsPermission();
+    await _plugin
+        .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()
+        ?.requestPermissions(alert: true, badge: true, sound: true);
   }
 
   Future<void> applyPlan(List<PlannedNotification> plan) async {

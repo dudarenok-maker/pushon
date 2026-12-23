@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -100,6 +101,7 @@ class SettingsScreen extends ConsumerWidget {
             if (t != null) await repo.patchSettings({'wakingEndMinutes': '${t.hour * 60 + t.minute}'});
           },
         ),
+        if (_batteryPromptApplies)
         ListTile(
           title: const Text('Reminders not showing up?'),
           subtitle: const Text("Ask Android not to put PushOn to sleep"),
@@ -117,7 +119,11 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
+/// Battery optimisation is an Android concept; iOS has no equivalent ask.
+bool get _batteryPromptApplies => defaultTargetPlatform == TargetPlatform.android;
+
 Future<void> requestBatteryExemption(BuildContext context) async {
+  if (!_batteryPromptApplies) return;
   final proceed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
