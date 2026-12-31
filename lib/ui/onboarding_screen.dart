@@ -83,6 +83,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   width: double.infinity,
                   child: FilledButton(
                     onPressed: () async {
+                      // Contextual permission ask (spec: first run, with explainer).
+                      // Must come first: writing installDate closes this screen
+                      // and starts scheduling reminders.
+                      await ref.read(schedulerProvider)?.requestPermission();
+                      if (!context.mounted) return;
                       final repo = ref.read(repositoryProvider);
                       final today = LocalDate.from(ref.read(clockProvider)());
                       await repo.patchSettings({
@@ -92,8 +97,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         'installDate': today.iso,
                       });
                       await repo.ensureWeekPlan(today.weekStart);
-                      // Contextual permission ask (spec: first run, with explainer).
-                      await ref.read(schedulerProvider)?.requestPermission();
                     },
                     child: const Text('Start'),
                   ),

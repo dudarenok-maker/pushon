@@ -49,7 +49,7 @@ class NotificationScheduler {
         ?.requestNotificationsPermission();
     await _plugin
         .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()
-        ?.requestPermissions(alert: true, badge: true, sound: true);
+        ?.requestPermissions(alert: true, sound: true);
   }
 
   Future<void> applyPlan(List<PlannedNotification> plan) async {
