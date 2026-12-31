@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'harness.dart';
@@ -36,4 +37,20 @@ void main() {
     expect(find.text('Easy and peak day must differ'), findsOneWidget);
     expect((await readFuture(tester, () => repo.getSettings())).easyDay, 1, reason: 'not saved');
   });
+
+  // The battery-optimisation ask is Android-only; iOS has no such setting.
+  for (final (platform, shown) in [(TargetPlatform.android, true), (TargetPlatform.iOS, false)]) {
+    testWidgets('battery tile shown on ${platform.name}: $shown', (tester) async {
+      debugDefaultTargetPlatformOverride = platform;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      await pumpApp(tester);
+      await openSettings(tester);
+      // About PushOn sits below the battery tile, so scrolling to it has built it.
+      await tester.scrollUntilVisible(find.text('About PushOn'), 120,
+          scrollable: find.byType(Scrollable).first);
+      await tester.pumpAndSettle();
+      expect(find.text('Reminders not showing up?'), shown ? findsOneWidget : findsNothing);
+      debugDefaultTargetPlatformOverride = null;
+    });
+  }
 }
