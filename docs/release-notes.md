@@ -8,8 +8,12 @@ release's **Release notes** field.
 
 ## 1.1.0 — first beta feedback round
 
-Version code **2** (Play rejects a re-used version code, so every upload
-needs a fresh one — see [`docs/release-checklist.md`](release-checklist.md)).
+Build with `node scripts/build-release.mjs`, never a bare
+`flutter build appbundle`: the script passes `--build-number` (minutes since
+epoch), which is what keeps the version code strictly increasing. The `+N` in
+`pubspec.yaml` is a placeholder the script overrides — building without it
+produces a version code of `2`, far *below* the published build, and Play
+rejects the upload.
 
 ```
 What's new
