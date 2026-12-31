@@ -53,7 +53,12 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Calendar')),
+      // The whole body scrolls: the grid keeps its natural six-row height and
+      // the legend sits directly under it. Sizing the grid to the leftover
+      // space instead clipped the last row on a short screen (and grew worse
+      // with the text scale).
       body: MaxWidthBody(
+        child: SingleChildScrollView(
         child: Column(children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           IconButton(
@@ -65,16 +70,18 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               icon: const Icon(Icons.chevron_right),
               onPressed: () => setState(() => _month = LocalDate(_month.year, _month.month + 1, 1))),
         ]),
-        Expanded(
-          child: GridView.count(
-            crossAxisCount: 7,
-            children: [
-              for (var i = 0; i < 42; i++)
-                _cell(gridStart.addDays(i), today, install, totals, rest, targetFor),
-            ],
-          ),
+        GridView.count(
+          crossAxisCount: 7,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(), // the body scrolls, not the grid
+          children: [
+            for (var i = 0; i < 42; i++)
+              _cell(gridStart.addDays(i), today, install, totals, rest, targetFor),
+          ],
         ),
+        const _Legend(),
       ]),
+      ),
       ),
     );
   }
@@ -92,6 +99,16 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         isDayEditable(date: d, today: today, installDate: install);
     // Weeks before the install week aren't part of your plan — show no target.
     final priorWeek = install != null && d.isBefore(install.weekStart);
+    // A finished day is solid green, so its text flips to white for contrast.
+    final done = status == DayStatus.hit;
+    final fg = done ? Colors.white : kInk;
+    final sub = priorWeek
+        ? ''
+        : done
+            ? '✓ $logged'
+            : status == DayStatus.future
+                ? '$target'
+                : '$logged/$target';
     return Opacity(
       opacity: inMonth ? 1 : 0.35,
       child: InkWell(
@@ -104,14 +121,61 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             border: Border.all(color: kInk.withValues(alpha: 0.15)),
           ),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text('${d.day}', style: const TextStyle(fontWeight: FontWeight.w700, color: kInk)),
-            Text(priorWeek ? '' : (status == DayStatus.future ? '$target' : '$logged/$target'),
-                style: TextStyle(fontSize: 10, color: kInk.withValues(alpha: 0.6))),
+            Text('${d.day}',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: fg)),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(sub,
+                  style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: done ? FontWeight.w700 : FontWeight.w500,
+                      color: done ? Colors.white : kInk.withValues(alpha: 0.65))),
+            ),
           ]),
         ),
       ),
     );
   }
+}
+
+/// Without this, the grid is a wall of colour with no key — the fastest way to
+/// make "did I finish that day?" legible is to say what each colour means.
+class _Legend extends StatelessWidget {
+  const _Legend();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(8, 4, 8, 10),
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 14,
+          runSpacing: 6,
+          children: [
+            _swatch(context, dayStatusColor(DayStatus.hit), 'Done'),
+            _swatch(context, dayStatusColor(DayStatus.partial), 'Fell short'),
+            _swatch(context, dayStatusColor(DayStatus.missed), 'Missed'),
+            _swatch(context, dayStatusColor(DayStatus.rest), 'Rest'),
+            _swatch(context, dayStatusColor(DayStatus.pending), 'Today'),
+          ],
+        ),
+      );
+
+  Widget _swatch(BuildContext context, Color c, String label) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(
+              color: c,
+              borderRadius: BorderRadius.circular(3),
+              border: Border.all(color: kInk.withValues(alpha: 0.15)),
+            ),
+          ),
+          const SizedBox(width: 5),
+          Text(label, style: Theme.of(context).textTheme.bodySmall),
+        ],
+      );
 }
 
 // Range-keyed providers used only by the calendar.

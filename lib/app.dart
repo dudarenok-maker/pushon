@@ -30,6 +30,7 @@ class PushOnApp extends ConsumerWidget {
           return MaterialApp(
               debugShowCheckedModeBanner: false,
               theme: buildTheme(),
+              builder: applyTypeFloor,
               home: const OnboardingScreen());
         }
         ref.watch(notificationSyncProvider);
@@ -37,6 +38,7 @@ class PushOnApp extends ConsumerWidget {
           debugShowCheckedModeBanner: false,
           title: 'PushOn',
           theme: buildTheme(),
+          builder: applyTypeFloor,
           routerConfig: ref.watch(routerProvider),
         );
       },

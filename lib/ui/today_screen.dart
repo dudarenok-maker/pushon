@@ -4,12 +4,14 @@ import 'package:go_router/go_router.dart';
 
 import '../domain/achievements.dart';
 import '../domain/on_track.dart';
+import '../domain/week_progress.dart';
 import '../state/providers.dart';
 import 'settings_screen.dart' show requestBatteryExemption;
 import 'theme.dart';
 import 'widgets/celebration.dart';
 import 'widgets/max_width.dart';
 import 'widgets/progress_ring.dart';
+import 'widgets/week_progress_bar.dart';
 import 'widgets/week_strip.dart';
 import 'widgets/wheel_log_sheet.dart';
 
@@ -87,17 +89,25 @@ class TodayScreen extends ConsumerWidget {
         children: [
           const WeekStrip(),
           const SizedBox(height: 16),
-          Center(child: ProgressRing(logged: logged, target: target)),
+          WeekProgressBar(
+            progress: weekProgress(
+                logged: weekLogged, weeklyTarget: plan?.weeklyTarget ?? 0),
+          ),
+          const SizedBox(height: 16),
+          Center(child: ProgressRing(logged: logged, target: target, onTap: log)),
           const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          // Wrap, not Row: at a large text scale these two would overflow a
+          // narrow phone side by side.
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
             children: [
               Chip(
                 backgroundColor: kSunshine,
                 label: Text('🔥 $streak day streak',
                     style: const TextStyle(fontWeight: FontWeight.w700, color: kInk)),
               ),
-              const SizedBox(width: 8),
               Text('Best set: $best', style: const TextStyle(color: kInk)),
             ],
           ),
